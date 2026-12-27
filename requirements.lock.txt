@@ -1,0 +1,28 @@
+# sshtm 0.1.0 在 Python 3.15.3 / Windows x64 上实测使用的依赖版本（2026-12-28）
+# 安装：.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+# 桌面界面使用 PySide6-Essentials 自带的 Qt Quick Controls FluentWinUI3 风格与 QML 运行时；
+# 仅使用 CLI 时，只需安装 asyncssh、bcrypt、tomlkit 及其传递依赖。
+
+asyncssh==2.25.0
+bcrypt==5.1.0
+tomlkit==0.15.3
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1
+keyring==25.7.0
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+pywin32-ctypes==0.2.3
+pytest==9.2.0
+pytest-asyncio==1.5.0
+cffi==2.1.1
+colorama==0.4.6
+cryptography==51.0.1
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.1
+setuptools==84.2.1
+typing_extensions==4.16.0
+wheel==0.48.0

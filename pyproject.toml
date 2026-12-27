@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sshtm"
+version = "0.1.0"
+description = "SSH 常驻隧道管理器：Qt Quick Controls FluentWinUI3 桌面应用与 CLI 守护进程"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "asyncssh>=2.14,<3",
+    "bcrypt>=4,<6",
+    "tomlkit>=0.13,<1",
+    # Desktop application (primary interface): Qt Quick Controls' built-in FluentWinUI3 style
+    # (QML) on PySide6; the OS keyring keeps secrets.
+    "PySide6-Essentials>=6.12,<7",
+    "keyring>=25,<26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+]
+gssapi = ["gssapi>=1.8"]
+build = ["pyinstaller>=6.13,<7"]
+
+[project.scripts]
+sshtm = "sshtm.cli:main"
+sshtm-gui = "sshtm.gui.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"sshtm.gui" = ["qml/*.qml", "qml/components/*.qml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra"

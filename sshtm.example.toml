@@ -1,0 +1,85 @@
+# sshtm CLI 守护进程示例配置
+# 复制为 sshtm.toml，或运行 `sshtm init` 生成；字段参考 docs/configuration.md。
+# 桌面版不使用本文件，它使用自己的 SQLite 数据库与 settings.json。
+
+[daemon]
+host = "127.0.0.1"          # 控制接口只允许回环地址
+port = 17321                # 控制接口端口；命令行 --port 可覆盖
+log_level = "info"          # debug / info / warning / error
+reconnect_min_delay = 1.0   # 首次重连等待（秒）
+reconnect_max_delay = 30.0  # 退避上限（秒）
+reconnect_factor = 2.0      # 退避倍数（>= 1.0）
+reconnect_jitter = 0.2      # 抖动比例（0.0-1.0）
+stable_after = 10.0         # 连接稳定超过该秒数后重置退避
+
+# ---------------------------------------------------------------- 服务端
+# 服务端是提供 SSH 连接与端口监听/中转的远端主机。
+# ID 只能包含字母、数字、下划线、点、短横线，并以字母或数字开头。
+
+[servers.vps]
+host = "203.0.113.10"       # 文档示例地址；请改成真实服务器，或填写 ssh_config 中的 Host 别名
+port = 22                   # 省略时允许 ssh_config 的 Port 生效；显式值会覆盖
+user = "tunnel"             # 省略时允许 ssh_config 的 User 生效
+description = "示例服务端"
+
+host_key_policy = "accept-new"   # strict（默认）/ accept-new / insecure
+key_files = ["~/.ssh/id_ed25519"]
+# passphrase_env = "VPS_KEY_PASSPHRASE"   # 加密私钥的口令可来自环境变量或文件
+# passphrase_file = "secrets/vps-key.pass"
+
+# 也可以同时配置密码来源；sshtm 会按 preferred_auth 与服务器允许的方式尝试。
+# password_env = "VPS_SSH_PASSWORD"
+# password_file = "secrets/vps.pass"
+# password = "不推荐把明文密码写入配置文件"
+# preferred_auth = ["publickey", "password", "keyboard-interactive"]
+# certificate_files = ["~/.ssh/id_ed25519-cert.pub"]
+
+# 高级选项（取消注释后生效）：
+# ssh_config = ["~/.ssh/config"]   # [] 表示完全不读取 ssh_config
+# proxy_jump = "ops@bastion.example.com:2222"
+# proxy_command = "ssh -W %h:%p bastion.example.com"
+# agent_path = "~/.ssh/agent.sock"
+# no-agent 对应 use_agent = false；默认尝试 agent。
+# 完整字段与语义见 docs/configuration.md。
+
+keepalive_interval = 15.0
+keepalive_count_max = 3
+connect_timeout = 15.0
+
+# 另一个使用密码认证的服务端示例：
+# [servers.nas]
+# host = "nas.example.com"
+# port = 2222
+# user = "admin"
+# password_env = "NAS_SSH_PASSWORD"
+# host_key_policy = "strict"
+# known_hosts = "~/.ssh/known_hosts"
+
+# ---------------------------------------------------------------- 隧道
+# remote：ssh -R。服务端监听 listen_host:listen_port，流量回到运行 sshtm 的机器，
+#         再由 sshtm 连接 target_host:target_port（目标从运行 sshtm 的机器视角解析）。
+[tunnels.web]
+server = "vps"
+type = "remote"
+listen_host = "0.0.0.0"     # 实际绑定受服务端 GatewayPorts 影响；空字符串表示由服务端决定
+listen_port = 8080
+target_host = "127.0.0.1"
+target_port = 8000
+enabled = true
+
+# local：ssh -L。sshtm 在本机监听 listen_host:listen_port，经服务端连接 target_host:target_port
+#        （目标从服务端视角解析）。
+[tunnels.db]
+server = "vps"
+type = "local"
+listen_host = "127.0.0.1"
+listen_port = 15432
+target_host = "10.0.0.9"
+target_port = 5432
+
+# dynamic：ssh -D。在本机提供 SOCKS5 代理，不需要 target。
+[tunnels.socks]
+server = "vps"
+type = "dynamic"
+listen_host = "127.0.0.1"
+listen_port = 1080

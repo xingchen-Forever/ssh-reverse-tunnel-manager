@@ -1,0 +1,39 @@
+# 运行环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# 本地运行产物（配置、状态、日志、已知主机指纹）
+.sshtm/
+*.log
+sshtm-state/
+state/
+scratch/
+.scratch/
+
+# 本项目的实际配置文件可能包含明文凭据，不应提交（示例见 sshtm.example.toml）
+sshtm.toml
+*.local.toml
+secrets/
+*.pass
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
+id_ed448
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+Desktop.ini
